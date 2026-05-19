@@ -1,0 +1,55 @@
+# https://pre-commit.com/  — install with `pip install pre-commit` (or `brew install pre-commit`),
+# then `pre-commit install` once per clone.
+#
+# Run against everything manually:  pre-commit run --all-files
+# Skip on a one-off commit:          git commit --no-verify
+
+repos:
+  # ---------------------------------------------------------------- generic
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: detect-private-key
+      - id: mixed-line-ending
+        args: [--fix=lf]
+
+  # ---------------------------------------------------------------- terraform
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.105.0
+    hooks:
+      # Auto-format every .tf and .tfvars file.
+      - id: terraform_fmt
+
+      # `terraform validate` per module — re-inits each directory in a tmp dir
+      # so it works without a checked-in .terraform/ folder.
+      - id: terraform_validate
+        args:
+          - --hook-config=--retry-once-with-cleanup=true
+          - --tf-init-args=-upgrade
+
+      # Static linter — catches unused declarations, deprecated syntax, etc.
+      - id: terraform_tflint
+        args:
+          - --args=--minimum-failure-severity=error
+
+      # Security scanner. Surfaces things like open SGs, unencrypted storage,
+      # missing logging, etc. Failures are warnings during local dev — flip
+      # to --exit-code=1 in CI to make them blocking.
+      - id: terraform_trivy
+        args:
+          - --args=--severity=HIGH,CRITICAL
+          - --args=--exit-code=0
+
+      # Sanity check: provider lock file should stay cross-platform.
+      - id: terraform_providers_lock
+        args:
+          - --hook-config=--mode=check-lockfile-is-cross-platform
+          - --tf-init-args=-upgrade
+        files: ^terraform/

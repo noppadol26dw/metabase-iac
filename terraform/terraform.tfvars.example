@@ -1,0 +1,45 @@
+# Copy to terraform.tfvars and edit. terraform.tfvars is in .gitignore.
+# Every variable defined in variables.tf is listed below with its default value,
+# so you can either delete the lines you don't need to override or just tweak in place.
+
+############################
+# Project + region
+############################
+
+aws_region  = "ap-southeast-1"
+project     = "metabase"
+environment = "dev"
+
+############################
+# Network
+############################
+
+vpc_cidr             = "10.20.0.0/16"
+public_subnet_cidrs  = ["10.20.0.0/24", "10.20.1.0/24"]
+private_subnet_cidrs = ["10.20.10.0/24", "10.20.11.0/24"]
+
+############################
+# Database (RDS PostgreSQL)
+############################
+
+db_name              = "metabase"
+db_username          = "metabase_admin"
+db_instance_class    = "db.t4g.micro"
+db_allocated_storage = 20
+db_engine_version    = "16.14"
+
+############################
+# Metabase application (ECS Fargate)
+############################
+
+metabase_image         = "metabase/metabase"
+metabase_image_tag     = "v0.61.2"
+metabase_cpu           = 1024 # 1 vCPU
+metabase_memory        = 2048 # MiB
+metabase_desired_count = 1
+
+############################
+# Observability
+############################
+
+log_retention_days = 1
